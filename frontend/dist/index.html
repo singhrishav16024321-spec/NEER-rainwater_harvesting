@@ -1,17 +1,61 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 46%22%3E%3Cpath fill=%22%23119774%22 d=%22M20 0C16 9 1 19 2 29a18 18 0 0 0 36 0C38 18 25 9 20 0%22/%3E%3C/svg%3E"
-    />
-    <title>NEER · Water intelligence</title>
-    <script type="module" crossorigin src="/assets/index-Dj_DsH2X.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BCLzOKq-.css">
-  </head>
-  <body style="margin: 0">
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NEER helps villages estimate rainwater harvesting potential and compare it with local water demand.">
+  <script>if (location.hash.startsWith("#/")) location.replace("./dashboard.html" + location.search + location.hash);</script>
+  <title>NEER — Rainwater harvesting intelligence</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 46%22%3E%3Cpath fill=%22%23293424%22 d=%22M20 0C16 9 1 19 2 29a18 18 0 0 0 36 0C38 18 25 9 20 0%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" crossorigin href="/assets/landing-CCN5Tmpo.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#" class="wordmark" aria-label="NEER home">
+      <span class="mark"><svg width="18" height="21" viewBox="0 0 40 46" aria-hidden="true"><path fill="currentColor" d="M20 0C16 9 1 19 2 29a18 18 0 0 0 36 0C38 18 25 9 20 0"/><path fill="#293424" d="M12 36C8 20 24 24 30 14c1 16-7 22-15 22l10-13z"/></svg></span>
+      NEER
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#method">How it works</a>
+      <a href="#sample">Demo village</a>
+    </nav>
+    <a class="pill dark" href="./dashboard.html#/dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <picture>
+        <source media="(max-width: 640px)" srcset="/assets/monsoon-mobile-W3Pu7Rw2.webp">
+        <img src="/assets/monsoon-_-ejOqAa.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      </picture>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="dot"></span> Rainwater harvesting intelligence</p>
+        <h1 id="hero-title">Catch the rain.<br><em>Plan the supply.</em></h1>
+        <p class="intro">See how much rainwater a village could collect, how it compares with demand, and which harvesting options are worth investigating.</p>
+        <a class="pill lime" href="./dashboard.html#/dashboard">Explore the dashboard <span aria-hidden="true">↗</span></a>
+      </div>
+      <span class="image-caption">Illustrative monsoon landscape</span>
+    </section>
+    <section class="sample" id="sample" aria-labelledby="sample-title">
+      <div class="sample-intro">
+        <p class="eyebrow"><span class="dot"></span> Fictional dataset · 2025</p>
+        <h2 id="sample-title">One village,<br> one year of rain.</h2>
+      </div>
+      <dl class="numbers">
+        <div><dt>Annual rainfall</dt><dd>950 <small>mm</small></dd></div>
+        <div><dt>Harvestable rainwater</dt><dd>13.49 <small>ML</small></dd></div>
+        <div><dt>Potential demand coverage</dt><dd>56.0<small>%</small></dd></div>
+      </dl>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="method-title">From rainfall to a village water plan.</h2>
+      <div class="steps">
+        <section><p class="eyebrow">Measure</p><h3>Map the catchment</h3><p>Combine monthly rainfall, catchment areas and surface properties to estimate runoff and collection.</p></section>
+        <section><p class="eyebrow">Compare</p><h3>Find the dry months</h3><p>Compare monthly demand with estimated collection. Simulate storage to see when water runs short.</p></section>
+        <section><p class="eyebrow">Assess</p><h3>Shortlist structures</h3><p>Use site conditions, costs and community considerations to compare options for field investigation.</p></section>
+      </div>
+    </section>
+  </main>
+  <footer><strong>NEER</strong><p>An environmental science project at BMS Institute of Technology and Management</p><a href="./dashboard.html#/dashboard">Open dashboard ↗</a></footer>
+</body>
 </html>

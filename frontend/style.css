@@ -115,6 +115,11 @@ header {
   font-size: 24px;
   letter-spacing: 1px;
 }
+.brand-home {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
 .brand button,
 .theme,
 .hamburger {
@@ -555,7 +560,7 @@ footer {
     --side: 76px;
   }
   .mini nav span,
-  .mini .brand strong,
+  .mini .brand-home,
   .mini .brand > svg,
   .mini h4 {
     display: none;

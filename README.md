@@ -14,6 +14,8 @@ Extract the archive first. Use Python 3.11+ with pip and PowerShell. From the NE
 
 Open http://127.0.0.1:8011 and keep the terminal open. Ctrl+C stops the service. The script installs dependencies in backend/.venv. The compiled UI is included. Internet access is needed for first-time dependency installation and OpenStreetMap tiles. No accounts or paid services are required. If the address is already running, open it without starting another process.
 
+The root opens the landing page. Choose **Explore the dashboard**, or open http://127.0.0.1:8011/dashboard.html#/dashboard directly. Earlier links with a dashboard route such as `/#/rainfall-analysis` still open the corresponding view.
+
 ## Database and API
 
 The backend creates backend/neer.db on first start when run from backend. The fictional 2025 example seeds automatically. No database server is needed. Use Data Management to export a JSON backup and restore it into another installation. Restore updates matching years sequentially. Back up first. For an exact SQLite backup stop the server before copying the database. For a different file set $env:NEER_DB to its path. Alternatively set $env:MONGO_URI to a MongoDB connection string before startup. Mongo uses neer.assessments. Changing stores does not migrate data. The example environment files document variables and are not automatically loaded.
@@ -55,7 +57,7 @@ Vite serves http://localhost:5173 and proxies /api to port 8000. Run npm run bui
     npm test
     node workflow.mjs
 
-Use port 8000 instead for a development backend. The first test refreshes screenshots. The second creates a temporary survey and deletes it on completion. Backend tests use an isolated database. Tested on Windows with Python 3.14 and Node 24.
+Use port 8000 instead for a development backend. Set `NEER_CAPTURE_SCREENSHOTS=1` before running the first test to refresh screenshots. The second creates a temporary survey and deletes it on completion. Backend tests use an isolated database. Tested on Windows with Python 3.14 and Node 24.
 
 ## Deployment and limits
 

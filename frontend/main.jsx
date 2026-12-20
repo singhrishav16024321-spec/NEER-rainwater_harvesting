@@ -440,7 +440,7 @@ function App() {
               d="M12 36C8 20 24 24 30 14c1 16-7 22-15 22l10-13z"
             />
           </svg>
-          <strong>NEER</strong>
+          <a className="brand-home" href="./" aria-label="NEER home">NEER</a>
           <button
             aria-label="Toggle sidebar"
             onClick={() =>

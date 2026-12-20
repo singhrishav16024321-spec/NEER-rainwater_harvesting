@@ -13,9 +13,15 @@ try {
     if (m.type() === "error") console.error(m.text().slice(0, 180));
   });
   await p.goto(process.env.URL_NEER || "http://127.0.0.1:8000");
+  await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
+  await p.locator(".hero img").evaluate((img) => img.decode());
+  await p.getByRole("link", { name: "Explore the dashboard" }).click();
+  await p.waitForURL("**/dashboard.html#/dashboard");
   await p.getByText("Water overview").waitFor();
   await p.waitForTimeout(1600);
-  await p.screenshot({ path: "../dashboard.png" });
+  if (process.env.NEER_CAPTURE_SCREENSHOTS) {
+    await p.screenshot({ path: "../dashboard.png" });
+  }
   assert.ok(await p.locator(".recharts-surface").count());
   let click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
@@ -44,7 +50,19 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await p.screenshot({ path: "../mobile.png" });
+  if (process.env.NEER_CAPTURE_SCREENSHOTS) {
+    await p.screenshot({ path: "../mobile.png" });
+  }
+  const base = process.env.URL_NEER || "http://127.0.0.1:8000";
+  await p.goto(new URL("/#/rainfall-analysis", base).href);
+  await p.waitForURL("**/dashboard.html#/rainfall-analysis");
+  await p.getByRole("heading", { name: "Rainfall Analysis", exact: true }).waitFor();
+  await p.getByRole("button", { name: "Menu", exact: true }).click();
+  await p.getByRole("link", { name: "NEER home" }).click();
+  await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
+  const mobileImage = p.locator(".hero img");
+  await mobileImage.evaluate((img) => img.decode());
+  assert.match(await mobileImage.evaluate((img) => img.currentSrc), /monsoon-mobile/);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

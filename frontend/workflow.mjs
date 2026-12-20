@@ -28,7 +28,7 @@ const save = async (n = "Save changes") => {
   return r.json();
 };
 try {
-  await p.goto(base);
+  await p.goto(new URL("/dashboard.html#/dashboard", base).href);
   await page("Village Profile");
   await click("New village");
   await p.locator(".modal input").first().fill("Test village");

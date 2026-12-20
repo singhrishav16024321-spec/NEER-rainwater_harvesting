@@ -1,1 +1,2 @@
 *.pdf binary
+frontend/*.html text eol=lf
