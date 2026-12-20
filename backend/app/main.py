@@ -7,7 +7,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from .engine import Record, Assessment, calculate, demo, Model, dimensions, seasons, structures
 from .report import report, about
-from .case_study import CASE_KEY, VILLAGE, HouseholdInput, estimate_household, village_record
+from .case_study import (
+    CASE_KEY, VILLAGE, HouseholdInput, estimate_household, is_previous_baseline, village_record,
+)
 
 app=FastAPI(title="NEER",version="1.0")
 origins=["http://"+host+":"+port for host in ("localhost","127.0.0.1") for port in ("5173","8000","8011")]
@@ -75,7 +77,15 @@ def reset():
     return save("demo-2025",a)
 
 if "demo-2025" not in read(): reset()
-if CASE_KEY not in read(): save(CASE_KEY, village_record())
+def ensure_case_study():
+    previous = read().get(CASE_KEY)
+    if previous is None or is_previous_baseline(previous):
+        record = village_record()
+        if previous:
+            record.updated = previous["updated"]
+        save(CASE_KEY, record)
+
+ensure_case_study()
 
 @app.delete(base+"/villages/{key}")
 def remove(key:str):

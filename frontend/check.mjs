@@ -72,6 +72,8 @@ try {
   await p.waitForURL("**/dashboard.html#/dashboard");
   await p.getByText("Water overview").waitFor();
   assert.match(await p.locator("article").innerText(), /Hesaraghatta/);
+  const harvestCard = p.locator(".metric").filter({ hasText: "Harvesting potential" });
+  assert.match(await harvestCard.locator(".value").innerText(), /[0-9]/);
   await p.waitForTimeout(1600);
   if (process.env.NEER_CAPTURE_SCREENSHOTS) {
     await p.screenshot({ path: "../dashboard.png" });
@@ -92,6 +94,9 @@ try {
       })
       .waitFor();
     console.log(await p.locator("article h1").innerText());
+    if (i === 10) {
+      await p.getByRole("heading", { name: "Investigate Rooftop tanks first" }).waitFor();
+    }
     if (i === 11) {
       await click("Low rainfall");
       await click("Run scenario");

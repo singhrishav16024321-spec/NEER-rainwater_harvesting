@@ -4,8 +4,9 @@ temp=tempfile.TemporaryDirectory()
 os.environ["NEER_DB"]=str(Path(temp.name)/"test.db")
 os.environ.pop("MONGO_URI",None)
 from fastapi.testclient import TestClient
-from app.main import app,read
+from app.main import app,read,write,ensure_case_study
 from app.engine import demo,calculate,Record
+from app.case_study import CASE_KEY, published_village_record, village_record
 client=TestClient(app)
 def test_totals():
     a=demo()
@@ -78,8 +79,35 @@ def test_selected_village():
     assert set(data["records"]) == {"hesaraghatta-2023"}
     record = Record(**data["records"][data["default_id"]])
     assert (record.population, record.households) == (8166, 2002)
-    assert calculate(record)["year"]["rain"] == pytest.approx(671.3)
-    assert calculate(record)["year"]["harvest"] is None
+    result = calculate(record)
+    assert result["year"]["rain"] == pytest.approx(671.3)
+    assert result["area"] == 85000
+    assert result["year"]["harvest"] == pytest.approx(
+        671.3 * ((40000 * .85 + 25000 * .8 + 8000 * .9) * .8 + 12000 * .75 * .65)
+    )
+    assert 0 < result["year"]["supplied"] <= result["year"]["harvest"]
+    assert len(result["storage"]) == 12
+    assert result["ranking"][0]["name"] == "Rooftop tanks"
+    assert result["ranking"][0]["score"] is not None
+    assert client.get(f"/api/v1/villages/{CASE_KEY}/report").content.startswith(b"%PDF")
+
+def test_case_study_upgrade_keeps_existing_edits():
+    original = published_village_record()
+    original.created = original.updated = "2025-01-01T00:00:00+00:00"
+    try:
+        write(CASE_KEY, original)
+        ensure_case_study()
+        upgraded = read()[CASE_KEY]
+        assert len(upgraded["sites"]) == 4
+        assert upgraded["created"] == original.created
+
+        original.daily = 60
+        write(CASE_KEY, original)
+        ensure_case_study()
+        assert read()[CASE_KEY]["daily"] == 60
+        assert read()[CASE_KEY]["sites"] == []
+    finally:
+        write(CASE_KEY, village_record())
 
 def test_household():
     inputs = dict(members=4, roof_area=100, roof="concrete", tank_capacity=2000)

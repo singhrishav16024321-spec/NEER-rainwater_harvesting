@@ -563,12 +563,13 @@ function App() {
               </span>
             </div>
           )}
-          {db.focus_village && page === 0 && (
-            <div className="warning">
-              {a.reportNote ||
-                "Verify the census vintage, rainfall source and site measurements for this assessment."}
-            </div>
-          )}
+          {db.focus_village &&
+            [0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13].includes(page) && (
+              <div className="warning">
+                {a.reportNote ||
+                  "Verify the census vintage, rainfall source and site measurements for this assessment."}
+              </div>
+            )}
           {(missing.length > 0 || !a.sites.length) && page !== 1 && (
             <div className="warning">
               {missing.length > 0
