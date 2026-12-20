@@ -16,20 +16,26 @@ try {
   await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
   await p.locator(".hero img").evaluate((img) => img.decode());
   const heroTransforms = () =>
-    p.locator(".hero img, .headline-first, .headline-second").evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).transform),
-    );
+    p
+      .locator(".hero img, .headline-first, .headline-second")
+      .evaluateAll((elements) =>
+        elements.map((element) => getComputedStyle(element).transform),
+      );
   const scrollTo = (top) =>
     p.evaluate(async (position) => {
       window.scrollTo(0, position);
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
     }, top);
   const pauseMotion = p.getByRole("button", { name: "Pause motion" });
   await pauseMotion.waitFor();
   const initial = await heroTransforms();
   await scrollTo(180);
   const scrolled = await heroTransforms();
-  scrolled.forEach((transform, index) => assert.notEqual(transform, initial[index]));
+  scrolled.forEach((transform, index) =>
+    assert.notEqual(transform, initial[index]),
+  );
   await scrollTo(90);
   const halfway = await heroTransforms();
   halfway.forEach((transform, index) => {
@@ -44,9 +50,28 @@ try {
   await p.getByRole("button", { name: "Play motion" }).click();
   await scrollTo(0);
   assert.deepEqual(await heroTransforms(), initial);
+  await p.getByRole("link", { name: "Estimate for my home" }).click();
+  await p.getByRole("button", { name: "Start household estimate" }).click();
+  await p.getByLabel("Household members").fill("4");
+  await p.getByLabel("Roof collection area (m²)").fill("100");
+  await p.getByLabel("Tank capacity (L)").fill("2000");
+  await p.getByRole("button", { name: "Calculate estimate" }).click();
+  await p.getByRole("heading", { name: "Your annual estimate" }).waitFor();
+  assert.equal(
+    await p.locator('[data-output="harvest"]').innerText(),
+    "45,648.4 L",
+  );
+  await p.getByText("See monthly estimates").click();
+  assert.equal(await p.locator("#household-months tr").count(), 12);
+  await p.getByRole("button", { name: "End guest session" }).click();
+  assert.equal(
+    await p.getByRole("heading", { name: "Your annual estimate" }).isVisible(),
+    false,
+  );
   await p.getByRole("link", { name: "Explore the dashboard" }).click();
   await p.waitForURL("**/dashboard.html#/dashboard");
   await p.getByText("Water overview").waitFor();
+  assert.match(await p.locator("article").innerText(), /Hesaraghatta/);
   await p.waitForTimeout(1600);
   if (process.env.NEER_CAPTURE_SCREENSHOTS) {
     await p.screenshot({ path: "../dashboard.png" });
@@ -85,17 +110,24 @@ try {
   const base = process.env.URL_NEER || "http://127.0.0.1:8000";
   await p.goto(new URL("/#/rainfall-analysis", base).href);
   await p.waitForURL("**/dashboard.html#/rainfall-analysis");
-  await p.getByRole("heading", { name: "Rainfall Analysis", exact: true }).waitFor();
+  await p
+    .getByRole("heading", { name: "Rainfall Analysis", exact: true })
+    .waitFor();
   await p.getByRole("button", { name: "Menu", exact: true }).click();
   await p.getByRole("link", { name: "NEER home" }).click();
   await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
   const mobileImage = p.locator(".hero img");
   await mobileImage.evaluate((img) => img.decode());
-  assert.match(await mobileImage.evaluate((img) => img.currentSrc), /monsoon-mobile/);
+  assert.match(
+    await mobileImage.evaluate((img) => img.currentSrc),
+    /monsoon-mobile/,
+  );
   const mobileInitial = await heroTransforms();
   await scrollTo(130);
   const mobileScrolled = await heroTransforms();
-  mobileScrolled.forEach((transform, index) => assert.notEqual(transform, mobileInitial[index]));
+  mobileScrolled.forEach((transform, index) =>
+    assert.notEqual(transform, mobileInitial[index]),
+  );
   await scrollTo(0);
   assert.deepEqual(await heroTransforms(), mobileInitial);
   await p.emulateMedia({ reducedMotion: "reduce" });

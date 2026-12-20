@@ -16,6 +16,18 @@ Open http://127.0.0.1:8011 and keep the terminal open. Ctrl+C stops the service.
 
 The root opens the landing page. Choose **Explore the dashboard**, or open http://127.0.0.1:8011/dashboard.html#/dashboard directly. Earlier links with a dashboard route such as `/#/rainfall-analysis` still open the corresponding view.
 
+## Selected village and household estimates
+
+The workspace defaults to Hesaraghatta, Bengaluru Urban, Karnataka, with 2023 rainfall and 2011 Census demographics. The case-study baseline seeds once and existing assessments remain in the database. Use the year picker to add assessments for Hesaraghatta. To access the previous multi-village workspace and fictional demonstration, set `$env:NEER_WORKSPACE_MODE='all'` before restarting.
+
+- The Census of India records 8,166 residents, 2,002 households, and 630.4 hectares for village 612865. [District Census Handbook, Bangalore, Part A](https://censusindia.gov.in/nada/index.php/catalog/584/download/1984/DH_2011_2918_PART_A_DCHB_BANGALORE.pdf#page=170)
+- The approximate village pin is 13.1220° N, 77.4717° E. [Maps of India village entry](https://www.mapsofindia.com/villages/karnataka/bangalore/bangalore-north/hesaraghatta.html)
+- The twelve rainfall values total 671.3 mm. They sum the 365 daily precipitation values from January through December 2023 in Asia/Kolkata time. The API returned a grid point at 13.110721° N, 77.459015° E. These are gridded historical estimates near the village. [Source query](https://archive-api.open-meteo.com/v1/archive?latitude=13.122&longitude=77.4717&start_date=2023-01-01&end_date=2023-12-31&daily=precipitation_sum&timezone=Asia%2FKolkata)
+
+The village dashboard uses the Census counts as a demand scenario with an assumed 55 litres per person per day. Survey measurements for village catchments, costs, and site investigations are left blank. Add measured data before using village-wide harvesting estimates or ranking structures.
+
+The landing page offers a household guest session. It requires no credentials and ends when the page reloads or the visitor selects **End guest session**. The calculator uses the published rainfall baseline, the entered household demand, roof area and material, and tank capacity. The backend evaluates the request without writing household inputs or results to the database. A zero-litre tank models direct use within each monthly time step. Roofing coefficients and 80% collection efficiency are illustrative. This model supports preliminary non-potable planning.
+
 ## Database and API
 
 The backend creates backend/neer.db on first start when run from backend. The fictional 2025 example seeds automatically. No database server is needed. Use Data Management to export a JSON backup and restore it into another installation. Restore updates matching years sequentially. Back up first. For an exact SQLite backup stop the server before copying the database. For a different file set $env:NEER_DB to its path. Alternatively set $env:MONGO_URI to a MongoDB connection string before startup. Mongo uses neer.assessments. Changing stores does not migrate data. The example environment files document variables and are not automatically loaded.
@@ -24,7 +36,7 @@ React and Vite provide the UI in frontend/main.jsx with hash navigation, Axios, 
 
 Open /docs for interactive FastAPI documentation. Under /api/v1, GET /villages reads records and catalogue names. PUT /villages/{village-year} saves a complete year. Preserve updated on edits. DELETE on the same path removes it. GET /villages/{village-year}/report downloads a PDF. POST /calculate evaluates a record without saving, POST /rainfall parses a CSV string and POST /reset restores only demo-2025. GET /health checks availability.
 
-## Demonstration
+## Demonstration in multi-village mode
 
 1. Open the 2025 demo. Inspect a metric to see its monthly values. Expected potential is 13.49 ML and demand is 24.09 ML. Compare July with dry months.
 2. Inspect the source areas and coefficients under Catchment Analysis. In Water Balance try a different tank capacity and save. Inspect overflow and unmet demand.
@@ -55,6 +67,7 @@ Vite serves http://localhost:5173 and proxies /api to port 8000. Run npm run bui
     cd frontend
     $env:URL_NEER='http://127.0.0.1:8011'
     npm test
+    # Run the legacy multi-village workflow against a server with NEER_WORKSPACE_MODE=all.
     node workflow.mjs
 
 Use port 8000 instead for a development backend. Set `NEER_CAPTURE_SCREENSHOTS=1` before running the first test to refresh screenshots. The second creates a temporary survey and deletes it on completion. Backend tests use an isolated database. Tested on Windows with Python 3.14 and Node 24.

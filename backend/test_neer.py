@@ -71,3 +71,28 @@ def test_api():
     assert client.get(path+'/report').content.startswith(b'%PDF')
     assert client.delete(path).status_code==200
     assert 'local-2025' not in read()
+
+def test_selected_village():
+    data = client.get("/api/v1/villages").json()
+    assert data["default_id"] == "hesaraghatta-2023"
+    assert set(data["records"]) == {"hesaraghatta-2023"}
+    record = Record(**data["records"][data["default_id"]])
+    assert (record.population, record.households) == (8166, 2002)
+    assert calculate(record)["year"]["rain"] == pytest.approx(671.3)
+    assert calculate(record)["year"]["harvest"] is None
+
+def test_household():
+    inputs = dict(members=4, roof_area=100, roof="concrete", tank_capacity=2000)
+    before = read()
+    response = client.post("/api/v1/household", json=inputs)
+    assert response.status_code == 200
+    result = response.json()
+    annual = result["annual"]
+    assert annual["harvest"] == pytest.approx(45648.4)
+    assert annual["demand"] == 80300
+    assert annual["supplied"] + annual["unmet"] == pytest.approx(annual["demand"])
+    assert len(result["monthly"]) == 12
+    assert all(row["level"] <= inputs["tank_capacity"] for row in result["monthly"])
+    assert read() == before
+    for invalid in ({"roof": "unknown"}, {"roof_area": 0}, {"members": -1}, {"tank_capacity": -1}):
+        assert client.post("/api/v1/household", json={**inputs, **invalid}).status_code == 422

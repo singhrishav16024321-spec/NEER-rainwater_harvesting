@@ -254,7 +254,7 @@ function Editor({ a, set, markers = false }) {
     </Panel>
   );
 }
-function Manage({ records, select, go, api, load, run, newRecord }) {
+function Manage({ records, select, go, api, load, run, newRecord, db }) {
   let [q, query] = useState(""),
     [sort, order] = useState("name"),
     [page, next] = useState(0);
@@ -269,7 +269,11 @@ function Manage({ records, select, go, api, load, run, newRecord }) {
     <>
       <Panel
         title="Assessments"
-        action={<Button onClick={() => newRecord()}>New village</Button>}
+        action={
+          !db.focus_village && (
+            <Button onClick={() => newRecord()}>New village</Button>
+          )
+        }
       >
         <div className="grid">
           <input
@@ -310,7 +314,7 @@ function Manage({ records, select, go, api, load, run, newRecord }) {
             >
               Edit
             </Button>
-            {k !== "demo-2025" && (
+            {k !== "demo-2025" && k !== db.default_id && (
               <Button
                 onClick={() =>
                   confirm("Delete this year including its scenarios?") &&
@@ -496,7 +500,9 @@ export function Pages(p) {
             <Panel
               title="Village information"
               action={
-                <Button onClick={() => p.newRecord()}>New village</Button>
+                !db.focus_village && (
+                  <Button onClick={() => p.newRecord()}>New village</Button>
+                )
               }
             >
               {fields([
@@ -510,6 +516,12 @@ export function Pages(p) {
                 "verified",
                 "budget",
               ])}
+              {db.focus_village && a.profile["Census year"] && (
+                <p>
+                  Population and household counts are from the{" "}
+                  {a.profile["Census year"]} Census.
+                </p>
+              )}
               {Object.entries({
                 Survey: [
                   "Gram panchayat",
@@ -936,19 +948,21 @@ export function Pages(p) {
             <Panel title="Data controls">
               <div className="actions">
                 <Button onClick={() => go(12)}>Backup and restore</Button>
-                <Button
-                  onClick={() =>
-                    confirm(
-                      "Replace only the 2025 fictional demo and its scenarios?",
-                    ) &&
-                    run(async () => {
-                      await api.post("/reset");
-                      await load("demo-2025");
-                    })
-                  }
-                >
-                  Reset demo
-                </Button>
+                {!db.focus_village && (
+                  <Button
+                    onClick={() =>
+                      confirm(
+                        "Replace only the 2025 fictional demo and its scenarios?",
+                      ) &&
+                      run(async () => {
+                        await api.post("/reset");
+                        await load("demo-2025");
+                      })
+                    }
+                  >
+                    Reset demo
+                  </Button>
+                )}
               </div>
             </Panel>
           </>

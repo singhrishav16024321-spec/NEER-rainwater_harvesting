@@ -318,7 +318,7 @@ function App() {
       fail("");
       let { data } = await api.get("/villages");
       setDb(data);
-      select(data.records[k] ? k : "demo-2025");
+      select(data.records[k] ? k : data.default_id);
     } catch (e) {
       fail(error(e));
     }
@@ -376,7 +376,7 @@ function App() {
   let pdf = () => window.location.assign("/api/v1/villages/" + id + "/report");
   function newRecord(yearOnly = false) {
     creating(
-      yearOnly
+      yearOnly || db.focus_village
         ? {
             ...a,
             year: a.year + 1,
@@ -440,7 +440,9 @@ function App() {
               d="M12 36C8 20 24 24 30 14c1 16-7 22-15 22l10-13z"
             />
           </svg>
-          <a className="brand-home" href="./" aria-label="NEER home">NEER</a>
+          <a className="brand-home" href="./" aria-label="NEER home">
+            NEER
+          </a>
           <button
             aria-label="Toggle sidebar"
             onClick={() =>
@@ -484,30 +486,34 @@ function App() {
           </div>
           <div className="picker">
             <MapPin />
-            <select
-              aria-label="Village"
-              value={a.village}
-              onChange={(e) =>
-                e.target.value === "+"
-                  ? newRecord()
-                  : select(
-                      Object.keys(records).find(
-                        (k) => records[k].village === e.target.value,
-                      ),
-                    )
-              }
-            >
-              {[
-                ...new Map(
-                  Object.values(records).map((r) => [r.village, r.name]),
-                ),
-              ].map(([v, n]) => (
-                <option key={v} value={v}>
-                  {n}
-                </option>
-              ))}
-              <option value="+">+ New village</option>
-            </select>
+            {db.focus_village ? (
+              <b style={{ padding: "9px 5px" }}>{a.name}</b>
+            ) : (
+              <select
+                aria-label="Village"
+                value={a.village}
+                onChange={(e) =>
+                  e.target.value === "+"
+                    ? newRecord()
+                    : select(
+                        Object.keys(records).find(
+                          (k) => records[k].village === e.target.value,
+                        ),
+                      )
+                }
+              >
+                {[
+                  ...new Map(
+                    Object.values(records).map((r) => [r.village, r.name]),
+                  ),
+                ].map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
+                <option value="+">+ New village</option>
+              </select>
+            )}
           </div>
           <div className="picker">
             <CalendarDays />
@@ -555,6 +561,12 @@ function App() {
                     : "Unverified"}{" "}
                 · {a.year}
               </span>
+            </div>
+          )}
+          {db.focus_village && page === 0 && (
+            <div className="warning">
+              {a.reportNote ||
+                "Verify the census vintage, rainfall source and site measurements for this assessment."}
             </div>
           )}
           {(missing.length > 0 || !a.sites.length) && page !== 1 && (

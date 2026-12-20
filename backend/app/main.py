@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from .engine import Record, Assessment, calculate, demo, Model, dimensions, seasons, structures
 from .report import report, about
+from .case_study import CASE_KEY, VILLAGE, HouseholdInput, estimate_household, village_record
 
 app=FastAPI(title="NEER",version="1.0")
 origins=["http://"+host+":"+port for host in ("localhost","127.0.0.1") for port in ("5173","8000","8011")]
@@ -20,6 +21,7 @@ async def limits(request:Request,call_next):
     return await call_next(request)
 
 db=os.getenv("NEER_DB","neer.db")
+focus_village = None if os.getenv("NEER_WORKSPACE_MODE") == "all" else VILLAGE
 mongo=None
 if os.getenv("MONGO_URI"):
     from pymongo import MongoClient
@@ -48,7 +50,12 @@ def health(): return {"status":"ok"}
 
 @app.get(base+"/villages")
 def all_records():
-    return dict(records=read(),about=about,dimensions=dimensions,structures=structures,seasons=seasons)
+    records = read()
+    if focus_village:
+        records = {key: value for key, value in records.items() if value["village"] == focus_village}
+    return dict(records=records, default_id=CASE_KEY if focus_village else "demo-2025",
+                focus_village=focus_village, about=about, dimensions=dimensions,
+                structures=structures, seasons=seasons)
 
 @app.put(base+"/villages/{key}")
 def save(key:str,a:Record):
@@ -68,15 +75,20 @@ def reset():
     return save("demo-2025",a)
 
 if "demo-2025" not in read(): reset()
+if CASE_KEY not in read(): save(CASE_KEY, village_record())
 
 @app.delete(base+"/villages/{key}")
 def remove(key:str):
-    if key=="demo-2025": raise HTTPException(400,"Reset the example instead")
+    if key in {"demo-2025", CASE_KEY}: raise HTTPException(400,"The baseline assessment cannot be deleted")
     write(key)
     return {"deleted":key}
 
 @app.post(base+"/calculate")
 def compute(a:Record): return calculate(a)
+
+@app.post(base+"/household")
+def household(inputs: HouseholdInput):
+    return estimate_household(inputs)
 
 @app.get(base+"/villages/{key}/report")
 def export(key:str):

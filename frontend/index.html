@@ -9,6 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 46%22%3E%3Cpath fill=%22%23293424%22 d=%22M20 0C16 9 1 19 2 29a18 18 0 0 0 36 0C38 18 25 9 20 0%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./landing.css">
   <script type="module" src="./landing-motion.js"></script>
+  <script type="module" src="./household.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -18,7 +19,8 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="#method">How it works</a>
-      <a href="#sample">Demo village</a>
+      <a href="#sample">Hesaraghatta</a>
+      <a href="#household">Household calculator</a>
     </nav>
     <a class="pill dark" href="./dashboard.html#/dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
   </header>
@@ -34,8 +36,11 @@
           <span class="hero-reveal headline-first">Catch the rain.</span>
           <em class="hero-reveal headline-second">Plan the supply.</em>
         </h1>
-        <p class="intro">See how much rainwater a village could collect, how it compares with demand, and which harvesting options are worth investigating.</p>
-        <a class="pill lime" href="./dashboard.html#/dashboard">Explore the dashboard <span aria-hidden="true">↗</span></a>
+        <p class="intro">Explore rainwater harvesting in Hesaraghatta, Karnataka, or estimate what your own roof could collect.</p>
+        <div class="hero-actions">
+          <a class="pill lime" href="#household">Estimate for my home <span aria-hidden="true">↓</span></a>
+          <a class="pill outline" href="./dashboard.html#/dashboard">Explore the dashboard <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
       <div class="hero-controls">
         <span class="image-caption">Illustrative monsoon landscape</span>
@@ -44,14 +49,58 @@
     </section>
     <section class="sample" id="sample" aria-labelledby="sample-title">
       <div class="sample-intro">
-        <p class="eyebrow"><span class="dot"></span> Fictional dataset · 2025</p>
-        <h2 id="sample-title">One village,<br> one year of rain.</h2>
+        <p class="eyebrow"><span class="dot"></span> Bengaluru Urban · Karnataka</p>
+        <h2 id="sample-title">Hesaraghatta</h2>
       </div>
       <dl class="numbers">
-        <div><dt>Annual rainfall</dt><dd>950 <small>mm</small></dd></div>
-        <div><dt>Harvestable rainwater</dt><dd>13.49 <small>ML</small></dd></div>
-        <div><dt>Potential demand coverage</dt><dd>56.0<small>%</small></dd></div>
+        <div><dt><a href="https://censusindia.gov.in/nada/index.php/catalog/584/download/1984/DH_2011_2918_PART_A_DCHB_BANGALORE.pdf#page=170">Residents · 2011 Census</a></dt><dd>8,166</dd></div>
+        <div><dt>Households · 2011 Census</dt><dd>2,002</dd></div>
+        <div><dt><a href="https://open-meteo.com/en/docs/historical-weather-api">Estimated rainfall · 2023</a></dt><dd>671.3 <small>mm</small></dd></div>
       </dl>
+    </section>
+    <section class="household" id="household" aria-labelledby="household-title">
+      <div class="household-intro">
+        <p class="eyebrow">Household workspace</p>
+        <h2 id="household-title">What could your roof collect?</h2>
+        <p>Use Hesaraghatta’s 2023 gridded rainfall to estimate roof collection, tank supply and unmet demand for your household.</p>
+        <p>For preliminary non-potable planning. A single year of rainfall cannot predict future supply.</p>
+      </div>
+      <div class="household-card">
+        <div id="guest-entry">
+          <h3>Continue as a household guest</h3>
+          <p>Your inputs are used for this estimate and aren’t saved to the village assessment.</p>
+          <button type="button" class="pill dark" id="start-household">Start household estimate</button>
+        </div>
+        <form id="household-form" hidden>
+          <div class="household-fields">
+            <label>Household members<input name="members" type="number" min="1" max="50" required></label>
+            <label>Roof collection area (m²)<input name="roof_area" type="number" min="0.1" max="10000" step="any" required></label>
+            <label>Roof material<select name="roof"><option value="concrete">Concrete</option><option value="tile">Tile</option><option value="metal">Metal</option></select></label>
+            <label>Tank capacity (L)<input name="tank_capacity" type="number" min="0" max="1000000" step="any" placeholder="e.g. 2000" required></label>
+            <label>Target use (L per person per day)<input name="daily_litres" type="number" min="0.1" max="500" step="any" value="55" required></label>
+          </div>
+          <div class="household-actions">
+            <button class="pill dark" type="submit">Calculate estimate</button>
+            <button class="household-exit" type="button">End guest session</button>
+          </div>
+          <p id="household-status" role="status"></p>
+        </form>
+      </div>
+      <div class="household-results" id="household-results" hidden tabindex="-1">
+        <h3>Your annual estimate</h3>
+        <dl class="household-totals">
+          <div><dt>Collectable</dt><dd data-output="harvest"></dd></div>
+          <div><dt>Modelled supply</dt><dd data-output="supplied"></dd></div>
+          <div><dt>Demand met</dt><dd data-output="satisfaction"></dd></div>
+          <div><dt>Unmet demand</dt><dd data-output="unmet"></dd></div>
+        </dl>
+        <p id="household-assumptions"></p>
+        <details><summary>See monthly estimates</summary>
+          <div class="household-table"><table><thead><tr>
+            <th scope="col">Month</th><th scope="col">Rain (mm)</th><th scope="col">Collected (L)</th><th scope="col">Supplied (L)</th><th scope="col">Overflow (L)</th><th scope="col">End storage (L)</th>
+          </tr></thead><tbody id="household-months"></tbody></table></div>
+        </details>
+      </div>
     </section>
     <section class="method" id="method" aria-labelledby="method-title">
       <p class="eyebrow">How it works</p>
