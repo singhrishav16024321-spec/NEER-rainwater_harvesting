@@ -15,6 +15,21 @@ try {
   await p.goto(process.env.URL_NEER || "http://127.0.0.1:8000");
   await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
   await p.locator(".hero img").evaluate((img) => img.decode());
+  const landscape = p.locator(".hero img");
+  const animationState = () =>
+    landscape.evaluate((img) => getComputedStyle(img).animationPlayState);
+  const pauseMotion = p.getByRole("button", { name: "Pause motion" });
+  await pauseMotion.waitFor();
+  assert.equal(await animationState(), "running");
+  assert.equal(
+    await p.locator(".headline-second").evaluate((line) => getComputedStyle(line).animationName),
+    "headline-reveal",
+  );
+  await pauseMotion.click();
+  assert.equal(await animationState(), "paused");
+  assert.equal(await p.locator(".headline-second").evaluate((line) => getComputedStyle(line).opacity), "1");
+  await p.getByRole("button", { name: "Play motion" }).click();
+  assert.equal(await animationState(), "running");
   await p.getByRole("link", { name: "Explore the dashboard" }).click();
   await p.waitForURL("**/dashboard.html#/dashboard");
   await p.getByText("Water overview").waitFor();
@@ -63,6 +78,11 @@ try {
   const mobileImage = p.locator(".hero img");
   await mobileImage.evaluate((img) => img.decode());
   assert.match(await mobileImage.evaluate((img) => img.currentSrc), /monsoon-mobile/);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.reload();
+  await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
+  assert.equal(await landscape.evaluate((img) => getComputedStyle(img).animationName), "none");
+  assert.equal(await pauseMotion.isVisible(), false);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

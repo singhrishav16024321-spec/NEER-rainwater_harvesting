@@ -8,6 +8,7 @@
   <title>NEER — Rainwater harvesting intelligence</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 46%22%3E%3Cpath fill=%22%23293424%22 d=%22M20 0C16 9 1 19 2 29a18 18 0 0 0 36 0C38 18 25 9 20 0%22/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./landing.css">
+  <script type="module" src="./landing-motion.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -28,12 +29,18 @@
         <img src="monsoon.webp" alt="" width="1536" height="1024" fetchpriority="high">
       </picture>
       <div class="hero-content">
-        <p class="eyebrow"><span class="dot"></span> Rainwater harvesting intelligence</p>
-        <h1 id="hero-title">Catch the rain.<br><em>Plan the supply.</em></h1>
+        <p class="eyebrow hero-reveal"><span class="dot"></span> Rainwater harvesting intelligence</p>
+        <h1 id="hero-title">
+          <span class="hero-reveal headline-first">Catch the rain.</span>
+          <em class="hero-reveal headline-second">Plan the supply.</em>
+        </h1>
         <p class="intro">See how much rainwater a village could collect, how it compares with demand, and which harvesting options are worth investigating.</p>
         <a class="pill lime" href="./dashboard.html#/dashboard">Explore the dashboard <span aria-hidden="true">↗</span></a>
       </div>
-      <span class="image-caption">Illustrative monsoon landscape</span>
+      <div class="hero-controls">
+        <span class="image-caption">Illustrative monsoon landscape</span>
+        <button class="motion-toggle" type="button" hidden>Pause motion</button>
+      </div>
     </section>
     <section class="sample" id="sample" aria-labelledby="sample-title">
       <div class="sample-intro">
