@@ -312,7 +312,7 @@ function Manage({ records, select, go, api, load, run, newRecord, db }) {
                 go(1);
               }}
             >
-              Edit
+              {db.read_only ? "View" : "Edit"}
             </Button>
             {k !== "demo-2025" && k !== db.default_id && (
               <Button
@@ -335,7 +335,9 @@ function Manage({ records, select, go, api, load, run, newRecord, db }) {
           {list.length > (page + 1) * 8 && (
             <Button onClick={() => next(page + 1)}>Next</Button>
           )}
-          <Button onClick={() => newRecord(true)}>Add year</Button>
+          {!db.read_only && (
+            <Button onClick={() => newRecord(true)}>Add year</Button>
+          )}
           {[2, 3, 5, 9, 11, 13].map((n, i) => (
             <Button key={n} onClick={() => go(n)}>
               {
@@ -352,45 +354,49 @@ function Manage({ records, select, go, api, load, run, newRecord, db }) {
           ))}
         </div>
       </Panel>
-      <Panel title="Backup and restore">
-        <Button
-          onClick={() =>
-            download("NEER-backup.json", JSON.stringify(records, null, 2))
-          }
-        >
-          Backup all records
-        </Button>
-        <p>
-          Restore a NEER backup. Matching years will be replaced after
-          confirmation.
-        </p>
-        <input
-          type="file"
-          accept=".json"
-          onChange={(e) => {
-            let file = e.target.files[0];
-            e.target.value = "";
-            if (file)
-              run(async () => {
-                if (file.size > 4000000 || !file.name.endsWith(".json"))
-                  throw Error("Select a JSON backup under 4 MB");
-                let backup = JSON.parse(await file.text());
-                for (let r of Object.values(backup))
-                  await api.post("/calculate", r);
-                if (
-                  confirm("Restore " + Object.keys(backup).length + " records?")
-                ) {
-                  for (let [k, v] of Object.entries(backup))
-                    await api.put("/villages/" + k, {
-                      ...v,
-                      updated: records[k]?.updated || "",
-                    });
-                  await load();
-                }
-              });
-          }}
-        />
-      </Panel>
+      {!db.read_only && (
+        <Panel title="Backup and restore">
+          <Button
+            onClick={() =>
+              download("NEER-backup.json", JSON.stringify(records, null, 2))
+            }
+          >
+            Backup all records
+          </Button>
+          <p>
+            Restore a NEER backup. Matching years will be replaced after
+            confirmation.
+          </p>
+          <input
+            type="file"
+            accept=".json"
+            onChange={(e) => {
+              let file = e.target.files[0];
+              e.target.value = "";
+              if (file)
+                run(async () => {
+                  if (file.size > 4000000 || !file.name.endsWith(".json"))
+                    throw Error("Select a JSON backup under 4 MB");
+                  let backup = JSON.parse(await file.text());
+                  for (let r of Object.values(backup))
+                    await api.post("/calculate", r);
+                  if (
+                    confirm(
+                      "Restore " + Object.keys(backup).length + " records?",
+                    )
+                  ) {
+                    for (let [k, v] of Object.entries(backup))
+                      await api.put("/villages/" + k, {
+                        ...v,
+                        updated: records[k]?.updated || "",
+                      });
+                    await load();
+                  }
+                });
+            }}
+          />
+        </Panel>
+      )}
     </>
   );
 }
@@ -863,8 +869,10 @@ export function Pages(p) {
           <>
             <Panel title="Academic feasibility report">
               <p>
-                {a.name} · {a.year} · Saved assessment as of{" "}
-                {a.updated.slice(0, 10)}
+                {a.name} · {a.year} ·{" "}
+                {a.updated
+                  ? "Saved assessment as of " + a.updated.slice(0, 10)
+                  : "Published baseline"}
               </p>
               <Button className="primary" onClick={pdf}>
                 Download PDF report
@@ -985,7 +993,7 @@ export function Pages(p) {
       style={{ display: "contents" }}
       onSubmit={(e) => {
         e.preventDefault();
-        if (page === 11) return;
+        if (page === 11 || db.read_only) return;
         if (page === 14) {
           localStorage.daily = prefs.daily;
           localStorage.eff = prefs.efficiency;
@@ -994,7 +1002,13 @@ export function Pages(p) {
         save(x);
       }}
     >
-      {content()}
+      {db.read_only && ![11, 12, 13, 15].includes(page) ? (
+        <fieldset disabled style={{ display: "contents" }}>
+          {content()}
+        </fieldset>
+      ) : (
+        content()
+      )}
     </form>
   );
 }

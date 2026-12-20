@@ -418,7 +418,9 @@ export function Simulator({ a, d, api, db, save, run }) {
           >
             Run scenario
           </Button>
-          {out && <Button onClick={() => store(x)}>Save scenario</Button>}
+          {out && !db.read_only && (
+            <Button onClick={() => store(x)}>Save scenario</Button>
+          )}
         </div>
       </Panel>
       {out && (

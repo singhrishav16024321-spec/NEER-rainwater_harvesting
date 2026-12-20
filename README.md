@@ -30,6 +30,10 @@ The landing page offers a household guest session. It requires no credentials an
 
 ## Database and API
 
+### Public Vercel demo
+
+Deploy the repository root as a FastAPI project. The root `main.py` enables the public mode and serves the committed frontend build from `frontend/dist`. The public version ships the Hesaraghatta planning baseline, runs household estimates and scenarios without storage, and supports reports and CSV downloads. Local SQLite files, saved assessments, and credentials are excluded. The shared baseline is read-only online. Continue to use the local startup script for editable assessments.
+
 The backend creates backend/neer.db on first start when run from backend. The fictional 2025 example seeds automatically. No database server is needed. Use Data Management to export a JSON backup and restore it into another installation. Restore updates matching years sequentially. Back up first. For an exact SQLite backup stop the server before copying the database. For a different file set $env:NEER_DB to its path. Alternatively set $env:MONGO_URI to a MongoDB connection string before startup. Mongo uses neer.assessments. Changing stores does not migrate data. The example environment files document variables and are not automatically loaded.
 
 React and Vite provide the UI in frontend/main.jsx with hash navigation, Axios, Inter and Lucide. charts.jsx uses Recharts and Leaflet. pages.jsx contains data editors and support.jsx handles scenarios and scoring. backend/app/main.py validates, stores and serves annual records. engine.py calculates results from inputs. report.py renders current saved assessments with ReportLab. The server returns the production frontend from frontend/dist.

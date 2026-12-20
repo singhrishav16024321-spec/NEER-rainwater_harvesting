@@ -86,7 +86,7 @@ const error = (e) => {
     ? v.map((x) => x.loc.slice(1).join(" ") + " " + x.msg).join(", ")
     : v || e.message;
 };
-function Dashboard({ a, d, go, unit, history, pdf }) {
+function Dashboard({ a, d, go, unit, history, pdf, db }) {
   let y = d.year,
     u = units[unit],
     peak = [...d.monthly].sort((a, b) => b.deficit - a.deficit)[0],
@@ -144,12 +144,15 @@ function Dashboard({ a, d, go, unit, history, pdf }) {
           {[a.name, a.profile.District, a.profile.State]
             .filter(Boolean)
             .join(", ")}{" "}
-          <span>·</span> Updated{" "}
-          {new Date(a.updated).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
+          <span>·</span>{" "}
+          {a.updated
+            ? "Updated " +
+              new Date(a.updated).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "Published baseline"}
         </div>
         <div className="actions">
           <button className="primary" onClick={pdf}>
@@ -158,7 +161,7 @@ function Dashboard({ a, d, go, unit, history, pdf }) {
           </button>
           <button onClick={() => go(1)}>
             <Pencil />
-            Edit village
+            {db.read_only ? "View village" : "Edit village"}
           </button>
         </div>
       </div>
@@ -531,7 +534,7 @@ function App() {
                   {records[k].year}
                 </option>
               ))}
-              <option value="+">+ Year</option>
+              {!db.read_only && <option value="+">+ Year</option>}
             </select>
           </div>
           <button
@@ -550,6 +553,12 @@ function App() {
           </button>
         </header>
         <article key={page + "-" + id + "-" + a.updated}>
+          {db.read_only && (
+            <div className="warning">
+              Public assessment. The Hesaraghatta baseline is read-only. Explore
+              the charts, run a what-if scenario or download a report.
+            </div>
+          )}
           {page !== 0 && (
             <div className="row head">
               <h1>{names[page]}</h1>

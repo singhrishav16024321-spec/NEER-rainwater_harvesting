@@ -12,20 +12,23 @@ from .case_study import (
 )
 
 app=FastAPI(title="NEER",version="1.0")
+public_demo = os.getenv("NEER_PUBLIC_DEMO") == "1"
 origins=["http://"+host+":"+port for host in ("localhost","127.0.0.1") for port in ("5173","8000","8011")]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=["GET","POST","PUT","DELETE"],allow_headers=["Content-Type"])
 
 @app.middleware("http")
 async def limits(request:Request,call_next):
     if request.method in ("POST","PUT","DELETE"):
-        if request.headers.get("origin") not in [None,*origins]: return Response(status_code=403)
+        if not public_demo and request.headers.get("origin") not in [None,*origins]: return Response(status_code=403)
         if int(request.headers.get("content-length","0"))>4000000: return Response(status_code=413)
     return await call_next(request)
 
 db=os.getenv("NEER_DB","neer.db")
-focus_village = None if os.getenv("NEER_WORKSPACE_MODE") == "all" else VILLAGE
+focus_village = None if not public_demo and os.getenv("NEER_WORKSPACE_MODE") == "all" else VILLAGE
 mongo=None
-if os.getenv("MONGO_URI"):
+if public_demo:
+    public_record = village_record()
+elif os.getenv("MONGO_URI"):
     from pymongo import MongoClient
     mongo=MongoClient(os.environ["MONGO_URI"]).neer.assessments
 else:
@@ -33,11 +36,13 @@ else:
         con.execute("CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, data TEXT NOT NULL)")
 
 def read():
+    if public_demo: return {CASE_KEY: public_record.model_dump()}
     if mongo is not None: return {r["_id"]:r["data"] for r in mongo.find()}
     with closing(sqlite3.connect(db)) as con, con:
         return {k:json.loads(v) for k,v in con.execute("SELECT id,data FROM records")}
 
 def write(key,a=None):
+    if public_demo: raise HTTPException(403, "The public assessment is read-only")
     if mongo is not None:
         if a: mongo.replace_one({"_id":key},{"data":a.model_dump()},upsert=True)
         else: mongo.delete_one({"_id":key})
@@ -56,7 +61,7 @@ def all_records():
     if focus_village:
         records = {key: value for key, value in records.items() if value["village"] == focus_village}
     return dict(records=records, default_id=CASE_KEY if focus_village else "demo-2025",
-                focus_village=focus_village, about=about, dimensions=dimensions,
+                focus_village=focus_village, read_only=public_demo, about=about, dimensions=dimensions,
                 structures=structures, seasons=seasons)
 
 @app.put(base+"/villages/{key}")
@@ -76,7 +81,6 @@ def reset():
     a.updated=read().get("demo-2025",{}).get("updated","")
     return save("demo-2025",a)
 
-if "demo-2025" not in read(): reset()
 def ensure_case_study():
     previous = read().get(CASE_KEY)
     if previous is None or is_previous_baseline(previous):
@@ -85,7 +89,9 @@ def ensure_case_study():
             record.updated = previous["updated"]
         save(CASE_KEY, record)
 
-ensure_case_study()
+if not public_demo:
+    if "demo-2025" not in read(): reset()
+    ensure_case_study()
 
 @app.delete(base+"/villages/{key}")
 def remove(key:str):

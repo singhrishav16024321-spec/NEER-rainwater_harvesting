@@ -1,0 +1,15 @@
+.git/
+.vercel/
+node_modules/
+frontend/node_modules/
+backend/.venv/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.env
+**/.env.*
+**/*.db*
+**/*.sqlite*
+dashboard.png
+mobile.png
+example-report.pdf

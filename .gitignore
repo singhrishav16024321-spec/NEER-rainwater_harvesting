@@ -2,5 +2,8 @@ node_modules/
 .venv/
 *.db*
 .env
+.env.*
+!.env.example
+.vercel/
 __pycache__/
 .pytest_cache/
