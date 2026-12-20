@@ -49,6 +49,7 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
 .dark { color: var(--paper); background: var(--ink); justify-self: end; }
 .dark:hover { background: #3b4b33; }
 .hero {
+  --hero-progress: 0;
   position: relative; isolation: isolate;
   display: grid; align-items: center;
   min-height: clamp(570px, 48vw, 750px);
@@ -81,24 +82,14 @@ h1 em { font-weight: 400; color: var(--lime); }
 .motion-toggle { border: 1px solid #ededd575; padding: 8px 12px; min-height: 34px; cursor: pointer; }
 .motion-toggle:hover { background: #384733; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero[data-motion="playing"] img, .hero[data-motion="paused"] img {
-    animation: landscape-drift 22s ease-in-out infinite alternate;
-    transform-origin: 67% 54%;
+  .hero img {
+    transform: translateY(calc(42px * var(--hero-progress))) scale(calc(1 + .16 * var(--hero-progress)));
   }
-  .hero[data-motion="paused"] img { animation-play-state: paused; }
-  .hero[data-intro] .hero-reveal {
-    animation: headline-reveal .78s cubic-bezier(.22,.61,.36,1) both;
+  .hero-reveal {
+    transform: translateY(calc(var(--travel, -28px) * var(--hero-progress)));
   }
-  .hero[data-intro] .headline-first { animation-delay: .12s; }
-  .hero[data-intro] .headline-second { animation-delay: .27s; }
-}
-@keyframes landscape-drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.09) translate3d(-1.1%, .6%, 0); }
-}
-@keyframes headline-reveal {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  .headline-first { --travel: -44px; }
+  .headline-second { --travel: -58px; }
 }
 .sample { margin: 0 var(--gutter); padding: 38px 20px; display: grid; grid-template-columns: 1fr 2.35fr; gap: 32px; align-items: center; border-bottom: 1px solid #dadbc8; }
 .sample .eyebrow, .method .eyebrow { color: #50613a; }

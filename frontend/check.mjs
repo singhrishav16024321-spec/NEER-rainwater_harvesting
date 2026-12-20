@@ -15,21 +15,35 @@ try {
   await p.goto(process.env.URL_NEER || "http://127.0.0.1:8000");
   await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
   await p.locator(".hero img").evaluate((img) => img.decode());
-  const landscape = p.locator(".hero img");
-  const animationState = () =>
-    landscape.evaluate((img) => getComputedStyle(img).animationPlayState);
+  const heroTransforms = () =>
+    p.locator(".hero img, .headline-first, .headline-second").evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).transform),
+    );
+  const scrollTo = (top) =>
+    p.evaluate(async (position) => {
+      window.scrollTo(0, position);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, top);
   const pauseMotion = p.getByRole("button", { name: "Pause motion" });
   await pauseMotion.waitFor();
-  assert.equal(await animationState(), "running");
-  assert.equal(
-    await p.locator(".headline-second").evaluate((line) => getComputedStyle(line).animationName),
-    "headline-reveal",
-  );
+  const initial = await heroTransforms();
+  await scrollTo(180);
+  const scrolled = await heroTransforms();
+  scrolled.forEach((transform, index) => assert.notEqual(transform, initial[index]));
+  await scrollTo(90);
+  const halfway = await heroTransforms();
+  halfway.forEach((transform, index) => {
+    assert.notEqual(transform, initial[index]);
+    assert.notEqual(transform, scrolled[index]);
+  });
+  await scrollTo(180);
+  assert.deepEqual(await heroTransforms(), scrolled);
   await pauseMotion.click();
-  assert.equal(await animationState(), "paused");
-  assert.equal(await p.locator(".headline-second").evaluate((line) => getComputedStyle(line).opacity), "1");
+  await scrollTo(0);
+  assert.deepEqual(await heroTransforms(), scrolled);
   await p.getByRole("button", { name: "Play motion" }).click();
-  assert.equal(await animationState(), "running");
+  await scrollTo(0);
+  assert.deepEqual(await heroTransforms(), initial);
   await p.getByRole("link", { name: "Explore the dashboard" }).click();
   await p.waitForURL("**/dashboard.html#/dashboard");
   await p.getByText("Water overview").waitFor();
@@ -78,10 +92,15 @@ try {
   const mobileImage = p.locator(".hero img");
   await mobileImage.evaluate((img) => img.decode());
   assert.match(await mobileImage.evaluate((img) => img.currentSrc), /monsoon-mobile/);
+  const mobileInitial = await heroTransforms();
+  await scrollTo(130);
+  const mobileScrolled = await heroTransforms();
+  mobileScrolled.forEach((transform, index) => assert.notEqual(transform, mobileInitial[index]));
+  await scrollTo(0);
+  assert.deepEqual(await heroTransforms(), mobileInitial);
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.reload();
-  await p.getByRole("heading", { name: /Catch the rain/ }).waitFor();
-  assert.equal(await landscape.evaluate((img) => getComputedStyle(img).animationName), "none");
+  await scrollTo(130);
+  assert.deepEqual(await heroTransforms(), ["none", "none", "none"]);
   assert.equal(await pauseMotion.isVisible(), false);
   assert.deepEqual(errors, []);
 } finally {
