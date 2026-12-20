@@ -1,0 +1,68 @@
+# NEER · Rainwater Harvesting Intelligence Platform
+
+Every Drop Counts. Every Decision Matters.
+
+![Dashboard](dashboard.png)
+
+Villages can experience shortages even when annual rainfall appears ample. NEER compares monthly collection potential to calendar demand, models a tank and screens seven interventions using site evidence. Results are preliminary. See [methods](methodology.md), [assumptions](assumptions.md), [field dictionary](data-dictionary.md), [mobile view](mobile.png) and [example PDF](example-report.pdf).
+
+## Windows quick start
+
+Extract the archive first. Use Python 3.11+ with pip and PowerShell. From the NEER folder run:
+
+    powershell -ExecutionPolicy Bypass -File .\start.ps1
+
+Open http://127.0.0.1:8011 and keep the terminal open. Ctrl+C stops the service. The script installs dependencies in backend/.venv. The compiled UI is included. Internet access is needed for first-time dependency installation and OpenStreetMap tiles. No accounts or paid services are required. If the address is already running, open it without starting another process.
+
+## Database and API
+
+The backend creates backend/neer.db on first start when run from backend. The fictional 2025 example seeds automatically. No database server is needed. Use Data Management to export a JSON backup and restore it into another installation. Restore updates matching years sequentially. Back up first. For an exact SQLite backup stop the server before copying the database. For a different file set $env:NEER_DB to its path. Alternatively set $env:MONGO_URI to a MongoDB connection string before startup. Mongo uses neer.assessments. Changing stores does not migrate data. The example environment files document variables and are not automatically loaded.
+
+React and Vite provide the UI in frontend/main.jsx with hash navigation, Axios, Inter and Lucide. charts.jsx uses Recharts and Leaflet. pages.jsx contains data editors and support.jsx handles scenarios and scoring. backend/app/main.py validates, stores and serves annual records. engine.py calculates results from inputs. report.py renders current saved assessments with ReportLab. The server returns the production frontend from frontend/dist.
+
+Open /docs for interactive FastAPI documentation. Under /api/v1, GET /villages reads records and catalogue names. PUT /villages/{village-year} saves a complete year. Preserve updated on edits. DELETE on the same path removes it. GET /villages/{village-year}/report downloads a PDF. POST /calculate evaluates a record without saving, POST /rainfall parses a CSV string and POST /reset restores only demo-2025. GET /health checks availability.
+
+## Demonstration
+
+1. Open the 2025 demo. Inspect a metric to see its monthly values. Expected potential is 13.49 ML and demand is 24.09 ML. Compare July with dry months.
+2. Inspect the source areas and coefficients under Catchment Analysis. In Water Balance try a different tank capacity and save. Inspect overflow and unmet demand.
+3. Review shortlisted structures, edit evidence and weights, then compare the eligible scores under Recommendations.
+4. Select Low rainfall under Scenario Simulator and run it. Save a named copy. Export the baseline PDF and CSV under Reports. Settings can reset the demo.
+
+## Using real survey data
+
+Choose New village from Village Profile. Give the village its own record and choose a year. Record sources, population, location, soil type, available land, groundwater depth and budget. Save changes on each page before navigating away. In Rainfall Analysis enter readings or download and fill the CSV template for that year. Use year,month,rainfall_mm,source with one row per known month, up to 2 KB. Missing rainfall remains unknown. Add combined catchment areas, site-specific coefficients and efficiency. Confirm per-person demand and any additional daily totals. Review the tank and record shortlisted structures, costs, checks, evidence and scores. Use the year selector to add another year. Recheck copied inputs. Never relabel demo values as field measurements.
+
+## Development and testing
+
+Install Node 22.12+ or 24 for development. Run in separate terminals from the repository root.
+
+    cd backend
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    python -m pytest -q
+    python -m uvicorn app.main:app --reload --port 8000
+
+    cd frontend
+    npm ci
+    npm run dev
+
+Vite serves http://localhost:5173 and proxies /api to port 8000. Run npm run build after UI changes. Restart FastAPI if the dist folder did not exist at launch. To test the compiled app against a disposable local database with Microsoft Edge installed:
+
+    cd frontend
+    $env:URL_NEER='http://127.0.0.1:8011'
+    npm test
+    node workflow.mjs
+
+Use port 8000 instead for a development backend. The first test refreshes screenshots. The second creates a temporary survey and deletes it on completion. Backend tests use an isolated database. Tested on Windows with Python 3.14 and Node 24.
+
+## Deployment and limits
+
+Use the bundled production build with Uvicorn bound to loopback. For an internal server configure persistent storage, TLS, authentication, authorization, upload limits, backups and allowed origins before enabling remote access. No public write service or user accounts are configured. This is a single-user academic tool. Inputs are embedded per year and the client loads all years. Use modest datasets. The PDF uses standard Latin fonts. Map tiles need network access. There is no automatic IMD ingestion, GIS polygon editor, multi-structure flow routing, or historical PDF archive. Exports are generated on demand. Scenario ratings depend on manual evidence. Verification flags are user declarations. Further work includes multi-user transactions, regional fonts and field validation of coefficients and scoring. The MongoDB option needs testing against a live server.
+
+## Academic project
+
+Rainwater Harvesting Potential and Feasibility Assessment for a Selected Village. BMS Institute of Technology and Management, Computer Science and Engineering, Environmental Science. Faculty guide Mrs. Geeta Patil. Darsh Mishra (1BY24CS065), Dheeraj Kumar Adiandhra (1TE24CS104), Ashish Ranjan (1TE24CS073), Rishav Kumar Singh (1TE24CS243).
+
+The original village illustration was generated for NEER. Design references include [AquaCheck](https://dribbble.com/shots/27076643-AquaCheck-Water-Management-Dashboard-UI) and [Awwwards visual storytelling](https://assets.awwwards.com/awards/gallery/2020/10/live-presentation-chiara-denis-petr.pdf). No source artwork from these designs is bundled.
